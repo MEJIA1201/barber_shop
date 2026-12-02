@@ -1,0 +1,329 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1200" preserveAspectRatio="xMidYMid slice">
+  <defs>
+
+    <!-- Textura de superficie oscura tipo pizarra -->
+    <filter id="textura" x="0%" y="0%" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" stitchTiles="stitch" result="noise"/>
+      <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise"/>
+      <feBlend in="SourceGraphic" in2="grayNoise" mode="multiply" result="blended"/>
+      <feComposite in="blended" in2="SourceGraphic" operator="in"/>
+    </filter>
+
+    <!-- Luz suave en el centro-arriba (simula luz de estudio) -->
+    <radialGradient id="luzCentro" cx="50%" cy="30%" r="60%">
+      <stop offset="0%"   stop-color="#3a3a3a" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#111111" stop-opacity="1"/>
+    </radialGradient>
+
+    <!-- Viñeta oscura en bordes -->
+    <radialGradient id="vineta" cx="50%" cy="50%" r="70%">
+      <stop offset="0%"   stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity="0.72"/>
+    </radialGradient>
+
+    <!-- Gradiente nube/humo en esquina superior -->
+    <radialGradient id="humoSup" cx="60%" cy="15%" r="40%">
+      <stop offset="0%"   stop-color="#454545" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#1a1a1a" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Sombra para objetos -->
+    <filter id="sombra" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="4" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.7"/>
+    </filter>
+    <filter id="sombraSuave" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="2" dy="4" stdDeviation="12" flood-color="#000" flood-opacity="0.5"/>
+    </filter>
+    <filter id="sombraMin" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="2" dy="3" stdDeviation="4" flood-color="#000" flood-opacity="0.6"/>
+    </filter>
+
+    <!-- Gradiente metal plateado -->
+    <linearGradient id="metalPlata" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#e8e8e8"/>
+      <stop offset="30%"  stop-color="#b0b0b0"/>
+      <stop offset="60%"  stop-color="#d4d4d4"/>
+      <stop offset="100%" stop-color="#888"/>
+    </linearGradient>
+
+    <!-- Gradiente metal oscuro (tijeras) -->
+    <linearGradient id="metalOscuro" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#5a5a5a"/>
+      <stop offset="40%"  stop-color="#2e2e2e"/>
+      <stop offset="70%"  stop-color="#484848"/>
+      <stop offset="100%" stop-color="#1a1a1a"/>
+    </linearGradient>
+
+    <!-- Gradiente mango madera (brocha) -->
+    <linearGradient id="madera" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#5c3317"/>
+      <stop offset="30%"  stop-color="#8b4513"/>
+      <stop offset="60%"  stop-color="#6b3410"/>
+      <stop offset="100%" stop-color="#3d1f08"/>
+    </linearGradient>
+
+    <!-- Gradiente cuero marrón (correa) -->
+    <linearGradient id="cuero" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%"   stop-color="#7a4f2a"/>
+      <stop offset="50%"  stop-color="#5c3618"/>
+      <stop offset="100%" stop-color="#3e2410"/>
+    </linearGradient>
+
+    <!-- Gradiente para bandeja metálica -->
+    <linearGradient id="bandeja" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#6a6a6a"/>
+      <stop offset="50%"  stop-color="#4a4a4a"/>
+      <stop offset="100%" stop-color="#333"/>
+    </linearGradient>
+
+    <!-- Gradiente frasco spray -->
+    <linearGradient id="frasco" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%"   stop-color="#3a3a3a"/>
+      <stop offset="30%"  stop-color="#5a5a5a"/>
+      <stop offset="60%"  stop-color="#2e2e2e"/>
+      <stop offset="100%" stop-color="#1e1e1e"/>
+    </linearGradient>
+
+    <!-- Patrón cuadros tela toalla -->
+    <pattern id="cuadrosToalla" x="0" y="0" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="8" fill="#454545"/>
+      <rect x="0" y="0" width="4" height="4" fill="#3e3e3e"/>
+      <rect x="4" y="4" width="4" height="4" fill="#3e3e3e"/>
+    </pattern>
+
+  </defs>
+
+  <!-- ═══════════════════════════════════
+       BASE: superficie pizarra oscura
+  ════════════════════════════════════ -->
+  <rect width="800" height="1200" fill="#1c1c1c"/>
+  <rect width="800" height="1200" fill="url(#luzCentro)" filter="url(#textura)"/>
+  <!-- manchas de textura sutiles -->
+  <ellipse cx="200" cy="200" rx="300" ry="200" fill="#252525" opacity="0.4"/>
+  <ellipse cx="600" cy="900" rx="250" ry="180" fill="#222222" opacity="0.3"/>
+  <!-- nube/humo esquina superior derecha -->
+  <ellipse cx="560" cy="160" rx="320" ry="200" fill="url(#humoSup)"/>
+
+
+  <!-- ═══════════════════════════════════
+       CORREA DE CUERO (esquina sup-der)
+  ════════════════════════════════════ -->
+  <g transform="translate(610, 60) rotate(15)" filter="url(#sombra)">
+    <!-- cuerpo de la correa -->
+    <rect x="0" y="0" width="28" height="160" rx="4" fill="url(#cuero)"/>
+    <!-- costura -->
+    <line x1="4"  y1="8"  x2="4"  y2="152" stroke="#3a2010" stroke-width="1" stroke-dasharray="6,4" opacity="0.6"/>
+    <line x1="24" y1="8"  x2="24" y2="152" stroke="#3a2010" stroke-width="1" stroke-dasharray="6,4" opacity="0.6"/>
+    <!-- hebilla/ojal superior -->
+    <rect x="6" y="2" width="16" height="10" rx="2" fill="#b8860b" opacity="0.9"/>
+    <rect x="9" y="4" width="10" height="6"  rx="1" fill="#8b6914"/>
+    <!-- reflejo -->
+    <rect x="2" y="0" width="6" height="160" rx="2" fill="#fff" opacity="0.06"/>
+  </g>
+
+
+  <!-- ═══════════════════════════════════
+       BANDEJA METÁLICA (esquina sup-izq)
+  ════════════════════════════════════ -->
+  <g transform="translate(60, 90) rotate(-6)" filter="url(#sombraSuave)">
+    <!-- bandeja ovalada -->
+    <ellipse cx="110" cy="55" rx="115" ry="52" fill="url(#bandeja)"/>
+    <ellipse cx="110" cy="55" rx="109" ry="46" fill="#3a3a3a"/>
+    <!-- borde brillante -->
+    <ellipse cx="110" cy="55" rx="115" ry="52" fill="none" stroke="#6a6a6a" stroke-width="2"/>
+    <ellipse cx="110" cy="49" rx="90"  ry="28" fill="none" stroke="#555" stroke-width="1" opacity="0.4"/>
+
+    <!-- NAVAJA dentro de la bandeja -->
+    <g transform="translate(30, 25) rotate(8)">
+      <!-- mango navaja -->
+      <rect x="0" y="8" width="85" height="14" rx="5" fill="url(#metalPlata)"/>
+      <rect x="2" y="9" width="81" height="6"  rx="3" fill="#d0d0d0" opacity="0.4"/>
+      <!-- hoja -->
+      <path d="M82,9 L140,13 L140,17 L82,22 Z" fill="url(#metalPlata)"/>
+      <path d="M82,9 L140,13 L138,13 L82,10 Z" fill="#fff" opacity="0.3"/>
+      <!-- tornillo -->
+      <circle cx="15" cy="15" r="4" fill="#888"/>
+      <line x1="12" y1="15" x2="18" y2="15" stroke="#555" stroke-width="1"/>
+      <line x1="15" y1="12" x2="15" y2="18" stroke="#555" stroke-width="1"/>
+    </g>
+
+    <!-- BROCHA DE AFEITAR dentro de la bandeja -->
+    <g transform="translate(140, 5)">
+      <!-- mango de madera -->
+      <rect x="20" y="38" width="22" height="52" rx="8" fill="url(#madera)"/>
+      <rect x="22" y="40" width="8"  height="48" rx="4" fill="#a0522d" opacity="0.3"/>
+      <!-- collarín metal -->
+      <rect x="17" y="35" width="28" height="10" rx="3" fill="url(#metalPlata)"/>
+      <rect x="17" y="35" width="28" height="4"  rx="2" fill="#ddd" opacity="0.3"/>
+      <!-- pelo de la brocha (forma abultada) -->
+      <ellipse cx="31" cy="28" rx="22" ry="18" fill="#c8b89a"/>
+      <ellipse cx="31" cy="22" rx="18" ry="14" fill="#d4c4a8"/>
+      <ellipse cx="31" cy="18" rx="14" ry="10" fill="#bcaa90"/>
+      <!-- puntas -->
+      <ellipse cx="31" cy="12" rx="10" ry="7"  fill="#aaa090"/>
+      <!-- sombra base pelo -->
+      <ellipse cx="31" cy="34" rx="20" ry="6"  fill="#000" opacity="0.25"/>
+    </g>
+  </g>
+
+
+  <!-- ═══════════════════════════════════
+       PEINE (lado izquierdo, diagonal)
+  ════════════════════════════════════ -->
+  <g transform="translate(55, 310) rotate(-4)" filter="url(#sombra)">
+    <!-- cuerpo del peine -->
+    <rect x="0" y="0" width="210" height="28" rx="5" fill="#3d2b1a"/>
+    <rect x="0" y="0" width="210" height="10" rx="5" fill="#5c3d22" opacity="0.8"/>
+    <!-- lomo superior -->
+    <rect x="2" y="1" width="206" height="4" rx="2" fill="#7a5230" opacity="0.5"/>
+    <!-- dientes -->
+    <g fill="#2a1e10">
+      <!-- dientes gruesos (parte izquierda) -->
+      <rect x="8"   y="14" width="5" height="20" rx="2"/>
+      <rect x="17"  y="14" width="5" height="20" rx="2"/>
+      <rect x="26"  y="14" width="5" height="20" rx="2"/>
+      <rect x="35"  y="14" width="5" height="20" rx="2"/>
+      <rect x="44"  y="14" width="5" height="20" rx="2"/>
+      <rect x="53"  y="14" width="5" height="20" rx="2"/>
+      <rect x="62"  y="14" width="5" height="20" rx="2"/>
+      <rect x="71"  y="14" width="5" height="20" rx="2"/>
+      <!-- dientes finos (parte derecha) -->
+      <rect x="83"  y="14" width="3" height="20" rx="1"/>
+      <rect x="89"  y="14" width="3" height="20" rx="1"/>
+      <rect x="95"  y="14" width="3" height="20" rx="1"/>
+      <rect x="101" y="14" width="3" height="20" rx="1"/>
+      <rect x="107" y="14" width="3" height="20" rx="1"/>
+      <rect x="113" y="14" width="3" height="20" rx="1"/>
+      <rect x="119" y="14" width="3" height="20" rx="1"/>
+      <rect x="125" y="14" width="3" height="20" rx="1"/>
+      <rect x="131" y="14" width="3" height="20" rx="1"/>
+      <rect x="137" y="14" width="3" height="20" rx="1"/>
+      <rect x="143" y="14" width="3" height="20" rx="1"/>
+      <rect x="149" y="14" width="3" height="20" rx="1"/>
+      <rect x="155" y="14" width="3" height="20" rx="1"/>
+      <rect x="161" y="14" width="3" height="20" rx="1"/>
+      <rect x="167" y="14" width="3" height="20" rx="1"/>
+      <rect x="173" y="14" width="3" height="20" rx="1"/>
+      <rect x="179" y="14" width="3" height="20" rx="1"/>
+      <rect x="185" y="14" width="3" height="20" rx="1"/>
+      <rect x="191" y="14" width="3" height="20" rx="1"/>
+      <rect x="197" y="14" width="3" height="20" rx="1"/>
+      <rect x="203" y="14" width="3" height="20" rx="1"/>
+    </g>
+    <!-- línea separadora gruesos/finos -->
+    <line x1="80" y1="0" x2="80" y2="28" stroke="#2a1e10" stroke-width="2"/>
+    <!-- reflejo superior -->
+    <rect x="2" y="1" width="206" height="3" rx="2" fill="#fff" opacity="0.08"/>
+  </g>
+
+
+  <!-- ═══════════════════════════════════
+       TIJERAS (centro-izquierdo)
+  ════════════════════════════════════ -->
+  <g transform="translate(80, 400) rotate(10)" filter="url(#sombra)">
+    <!-- hoja superior -->
+    <g>
+      <path d="M60,20 Q80,18 160,8 Q175,6 178,10 Q175,14 160,16 Q80,26 60,24 Z" fill="url(#metalOscuro)"/>
+      <path d="M60,20 Q80,18 160,8 Q165,7 168,9 Q165,10 160,11 Q80,20 60,21 Z" fill="#6a6a6a" opacity="0.4"/>
+    </g>
+    <!-- hoja inferior -->
+    <g>
+      <path d="M60,28 Q80,30 160,40 Q175,42 178,38 Q175,34 160,32 Q80,22 60,24 Z" fill="url(#metalOscuro)"/>
+      <path d="M60,28 Q80,30 160,40 Q165,41 168,39 Q165,38 160,37 Q80,28 60,27 Z" fill="#6a6a6a" opacity="0.3"/>
+    </g>
+    <!-- tornillo central -->
+    <circle cx="60" cy="24" r="7" fill="#3a3a3a" stroke="#5a5a5a" stroke-width="1.5"/>
+    <circle cx="60" cy="24" r="4" fill="#2a2a2a"/>
+    <line x1="57" y1="24" x2="63" y2="24" stroke="#555" stroke-width="1"/>
+    <line x1="60" y1="21" x2="60" y2="27" stroke="#555" stroke-width="1"/>
+    <!-- anillo superior -->
+    <circle cx="20" cy="10" r="16" fill="none" stroke="url(#metalOscuro)" stroke-width="6"/>
+    <circle cx="20" cy="10" r="10" fill="none" stroke="#3a3a3a" stroke-width="2"/>
+    <!-- anillo inferior -->
+    <circle cx="20" cy="38" r="16" fill="none" stroke="url(#metalOscuro)" stroke-width="6"/>
+    <circle cx="20" cy="38" r="10" fill="none" stroke="#3a3a3a" stroke-width="2"/>
+    <!-- mango que conecta anillos -->
+    <rect x="12" y="10" width="52" height="28" rx="4" fill="url(#metalOscuro)"/>
+    <rect x="14" y="11" width="48" height="10" rx="3" fill="#5a5a5a" opacity="0.3"/>
+    <!-- reflejo hojas -->
+    <path d="M65,19 Q110,13 155,9" stroke="#888" stroke-width="1" fill="none" opacity="0.5"/>
+  </g>
+
+
+  <!-- ═══════════════════════════════════
+       TOALLA CON TEXTURA (centro-inf)
+  ════════════════════════════════════ -->
+  <g transform="translate(180, 780)" filter="url(#sombraSuave)">
+    <!-- sombra toalla -->
+    <rect x="5" y="8" width="380" height="130" rx="8" fill="#000" opacity="0.4"/>
+    <!-- cuerpo toalla -->
+    <rect x="0" y="0" width="380" height="125" rx="8" fill="url(#cuadrosToalla)"/>
+    <!-- borde superior (doblez) -->
+    <rect x="0" y="0" width="380" height="20" rx="8" fill="#505050"/>
+    <rect x="2" y="1" width="376" height="8" rx="4" fill="#5a5a5a" opacity="0.6"/>
+    <!-- bordes laterales levantados -->
+    <rect x="0"   y="0" width="8"  height="125" rx="4" fill="#505050" opacity="0.5"/>
+    <rect x="372" y="0" width="8"  height="125" rx="4" fill="#383838" opacity="0.5"/>
+    <!-- reflejo sutil -->
+    <rect x="2" y="2" width="376" height="4" rx="2" fill="#fff" opacity="0.04"/>
+  </g>
+
+  <!-- ═══════════════════════════════════
+       BIGOTE (sobre la toalla)
+  ════════════════════════════════════ -->
+  <g transform="translate(305, 840)" filter="url(#sombra)">
+    <!-- bigote izquierdo -->
+    <path d="M0,20 C-5,5 -30,-5 -55,8 C-45,8 -35,12 -20,18 C-10,22 -5,24 0,20 Z"
+          fill="#222" stroke="#444" stroke-width="0.5"/>
+    <!-- bigote derecho -->
+    <path d="M0,20 C5,5 30,-5 55,8 C45,8 35,12 20,18 C10,22 5,24 0,20 Z"
+          fill="#222" stroke="#444" stroke-width="0.5"/>
+    <!-- centro del bigote -->
+    <path d="M-8,18 C-4,22 4,22 8,18 C4,20 -4,20 -8,18 Z" fill="#1a1a1a"/>
+    <!-- brillos -->
+    <path d="M-40,10 C-35,6 -25,8 -20,12" stroke="#555" stroke-width="1.5" fill="none" opacity="0.6"/>
+    <path d="M40,10 C35,6 25,8 20,12"     stroke="#555" stroke-width="1.5" fill="none" opacity="0.6"/>
+  </g>
+
+
+  <!-- ═══════════════════════════════════
+       FRASCO SPRAY (derecha)
+  ════════════════════════════════════ -->
+  <g transform="translate(580, 290)" filter="url(#sombra)">
+    <!-- cuerpo cilíndrico -->
+    <rect x="20" y="60" width="70" height="200" rx="12" fill="url(#frasco)"/>
+    <!-- reflejo lateral izquierdo -->
+    <rect x="22" y="62" width="14" height="196" rx="6" fill="#fff" opacity="0.06"/>
+    <!-- reflejo lateral derecho más oscuro -->
+    <rect x="76" y="62" width="12" height="196" rx="6" fill="#000" opacity="0.2"/>
+    <!-- parte superior (cabezal) -->
+    <rect x="30" y="30" width="50" height="38" rx="8" fill="#2e2e2e"/>
+    <rect x="32" y="32" width="46" height="16" rx="6" fill="#3a3a3a"/>
+    <!-- boquilla/gatillo -->
+    <rect x="80" y="36" width="22" height="10" rx="4" fill="#383838"/>
+    <path d="M86,36 L102,30 L104,36 Z" fill="#2e2e2e"/>
+    <!-- tapa superior -->
+    <rect x="35" y="18" width="40" height="18" rx="6" fill="#3a3a3a"/>
+    <rect x="40" y="20" width="30" height="8"  rx="4" fill="#454545"/>
+    <!-- línea decorativa cuerpo -->
+    <rect x="20" y="130" width="70" height="4" rx="2" fill="#000" opacity="0.3"/>
+    <rect x="20" y="136" width="70" height="4" rx="2" fill="#fff" opacity="0.05"/>
+    <!-- base -->
+    <rect x="20" y="256" width="70" height="10" rx="6" fill="#252525"/>
+    <!-- línea reflejo horizontal -->
+    <rect x="22" y="100" width="30" height="2" rx="1" fill="#fff" opacity="0.08"/>
+  </g>
+
+
+  <!-- ═══════════════════════════════════
+       VIÑETA FINAL (oscurece bordes)
+  ════════════════════════════════════ -->
+  <rect width="800" height="1200" fill="url(#vineta)"/>
+
+  <!-- Oscurecimiento extra bordes -->
+  <rect x="0"   y="0"    width="80"  height="1200" fill="#000" opacity="0.25"/>
+  <rect x="720" y="0"    width="80"  height="1200" fill="#000" opacity="0.25"/>
+  <rect x="0"   y="0"    width="800" height="80"   fill="#000" opacity="0.20"/>
+  <rect x="0"   y="1120" width="800" height="80"   fill="#000" opacity="0.30"/>
+
+</svg>
