@@ -34,8 +34,8 @@ public class Db {
             // datos de ejemplo solo la primera vez
             try (ResultSet rs = s.executeQuery("SELECT COUNT(*) FROM barberos")) {
                 if (rs.next() && rs.getInt(1) == 0) {
-                    s.executeUpdate("INSERT INTO barberos(nombre) VALUES ('Carlos'), ('Andrés'), ('Luis')");
-                    s.executeUpdate("INSERT INTO servicios(nombre, precio) VALUES ('Corte', 20000), ('Barba', 12000), ('Corte + barba', 30000)");
+                    s.executeUpdate("INSERT INTO barberos(nombre) VALUES ('Santi'), ('Camilo'), ('Yeison')");
+                    s.executeUpdate("INSERT INTO servicios(nombre, precio) VALUES ('Corte', 25000), ('Corte + barba', 35000), ('Arreglo de barba', 20000), ('Corte + afeitado', 45000)");
                 }
             }
         }

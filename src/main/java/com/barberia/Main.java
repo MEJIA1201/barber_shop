@@ -11,7 +11,9 @@ import io.javalin.http.staticfiles.Location;
 
 import java.sql.*;
 import java.time.DateTimeException;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.*;
 
@@ -46,7 +48,8 @@ public class Main {
             Set<Object> ocupadas = new HashSet<>();
             for (var r : Db.query("SELECT hora FROM citas WHERE barbero_id=? AND fecha=? AND estado != 'cancelada'", barbero, fecha))
                 ocupadas.add(r.get("hora"));
-            ctx.json(HORAS.stream().filter(h -> !ocupadas.contains(h)).toList());
+            // todas las horas con su estado, para que el front pinte las ocupadas tachadas
+            ctx.json(HORAS.stream().map(h -> Map.of("hora", h, "libre", !ocupadas.contains(h) && reservable(fecha, h))).toList());
         });
 
         app.post("/api/citas", Main::crearCita);
@@ -76,7 +79,7 @@ public class Main {
         });
 
         app.post("/api/admin/citas/{id}/completar", ctx -> {
-            int id = Integer.parseInt(ctx.pathParam("id"));
+            int id = pathId(ctx);
             try (Connection c = Db.conn()) {
                 c.setAutoCommit(false);
                 try (PreparedStatement up = c.prepareStatement("UPDATE citas SET estado='completada' WHERE id=? AND estado='agendada'")) {
@@ -95,7 +98,7 @@ public class Main {
         });
 
         app.post("/api/admin/citas/{id}/cancelar", ctx -> {
-            int id = Integer.parseInt(ctx.pathParam("id"));
+            int id = pathId(ctx);
             try (Connection c = Db.conn(); PreparedStatement ps = c.prepareStatement(
                     "UPDATE citas SET estado='cancelada' WHERE id=? AND estado='agendada'")) {
                 ps.setInt(1, id);
@@ -104,8 +107,9 @@ public class Main {
             ctx.json(Map.of("ok", true));
         });
 
-        app.start(7070);
-        System.out.println("Abre http://localhost:7070");
+        int port = Integer.parseInt(System.getenv().getOrDefault("PORT", "7070"));
+        app.start(port);
+        System.out.println("Abre http://localhost:" + port);
     }
 
     static void crearCita(Context ctx) throws Exception {
@@ -115,6 +119,11 @@ public class Main {
             throw new BadRequestResponse("Faltan datos");
         String fecha = fechaValida(r.fecha());
         if (!HORAS.contains(r.hora())) throw new BadRequestResponse("Hora inválida");
+        if (!reservable(fecha, r.hora())) throw new BadRequestResponse("Ese horario ya no está disponible");
+        if (r.nombre().trim().length() < 2 || r.nombre().trim().length() > 60)
+            throw new BadRequestResponse("Nombre inválido (2 a 60 caracteres)");
+        if (r.telefono().replaceAll("\\D", "").length() < 7 || r.telefono().length() > 20)
+            throw new BadRequestResponse("Teléfono inválido (mínimo 7 dígitos)");
 
         try (Connection c = Db.conn()) {
             c.setAutoCommit(false);
@@ -149,6 +158,21 @@ public class Main {
             c.commit();
         }
         ctx.status(201).json(Map.of("ok", true));
+    }
+
+    // no se atiende los domingos y no se puede reservar una hora que ya pasó hoy
+    static boolean reservable(String fecha, String hora) {
+        LocalDate d = LocalDate.parse(fecha);
+        if (d.getDayOfWeek() == DayOfWeek.SUNDAY) return false;
+        return !d.equals(LocalDate.now(ZONA)) || LocalTime.parse(hora).isAfter(LocalTime.now(ZONA));
+    }
+
+    static int pathId(Context ctx) {
+        try {
+            return Integer.parseInt(ctx.pathParam("id"));
+        } catch (NumberFormatException e) {
+            throw new BadRequestResponse("Id inválido");
+        }
     }
 
     static int intParam(Context ctx, String name) {

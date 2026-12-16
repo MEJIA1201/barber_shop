@@ -612,6 +612,7 @@
     .tslot:nth-child(3){animation-delay:.08s} .tslot:nth-child(4){animation-delay:.12s}
     .tslot:nth-child(5){animation-delay:.16s} .tslot:nth-child(6){animation-delay:.20s}
     .tslot:nth-child(7){animation-delay:.24s} .tslot:nth-child(8){animation-delay:.28s}
+    .tslot:nth-child(9){animation-delay:.32s}
     @keyframes slot-in {
       from { opacity:0; transform: scale(.85) translateY(6px); }
       to   { opacity:1; transform: scale(1)   translateY(0);   }
@@ -770,10 +771,22 @@
       display: flex; align-items: center; gap: 10px;
       opacity: 0; pointer-events: none;
       transition: opacity .3s, transform .3s;
-      z-index: 999; white-space: nowrap;
+      z-index: 999; max-width: calc(100vw - 32px);
       box-shadow: 0 8px 32px rgba(0,0,0,.4);
     }
     .bf-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* foco visible para navegación con teclado */
+    .srv-item:focus-visible, .bc-card:focus-visible, .tslot:focus-visible, .cal-day:focus-visible {
+      outline: 2px solid var(--gold); outline-offset: 2px;
+    }
+    .bf-toast.error { background: #2e1e1e; border-color: rgba(239,83,80,.35); color: #ef9a9a; }
+
+    /* respeta a quien pide menos movimiento */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
 
     /* legacy compat */
     .booking-card { display: none; }
@@ -1842,12 +1855,39 @@ document.querySelectorAll('.reveal').forEach(el => {
 ════════════════════════════════════════ */
 const state = { srv: null, price: null, dur: null, barber: null, date: null, time: null };
 
-const SLOTS = {
-  Santi:  ['9:00','10:00','11:00','14:00','15:30','17:00'],
-  Camilo: ['9:30','11:30','13:00','16:00','17:30','18:30'],
-  Yeison: ['8:30','10:30','12:00','14:30','16:30','18:00'],
-};
-const TAKEN = { Santi:[0,2], Camilo:[1,3], Yeison:[2,4] };
+/* ════════════════════════════════════════
+   API — la fuente de verdad es el backend
+════════════════════════════════════════ */
+async function api(url, opts) {
+  let r;
+  try { r = await fetch(url, opts); }
+  catch { throw new Error('No se pudo conectar con el servidor'); }
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(body.error || 'Error inesperado, intenta de nuevo'), { status: r.status });
+  return body;
+}
+const ids = { srv: {}, barber: {} };            // nombre -> id en la base de datos
+const catalogo = Promise.all([api('/api/servicios'), api('/api/barberos')]).then(([s, b]) => {
+  s.forEach(x => ids.srv[x.nombre] = x.id);
+  b.forEach(x => ids.barber[x.nombre] = x.id);
+});
+catalogo.catch(() => {});                        // el error se muestra cuando se necesita
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+/* hace tabulable y activable con Enter/Espacio un elemento clicable */
+function kbd(el) {
+  el.tabIndex = 0; el.setAttribute('role', 'button');
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } });
+}
+
+function avisar(msg, error) {
+  const toast = document.getElementById('bfToast');
+  document.getElementById('toastMsg').textContent = msg;
+  toast.classList.toggle('error', !!error);
+  toast.classList.add('show');
+  clearTimeout(avisar.t);
+  avisar.t = setTimeout(() => toast.classList.remove('show'), 5500);
+}
 
 /* ════════════════════════════════════════
    WIZARD — navegación por pasos
@@ -2006,7 +2046,7 @@ track.style.transform = 'translateX(0)';
    SERVICIOS
 ════════════════════════════════════════ */
 document.querySelectorAll('.srv-item').forEach(el => {
-  addRipple(el);
+  addRipple(el); kbd(el);
   el.addEventListener('click', function() {
     document.querySelectorAll('.srv-item').forEach(e => e.classList.remove('sel'));
     this.classList.add('sel');
@@ -2021,7 +2061,7 @@ document.querySelectorAll('.srv-item').forEach(el => {
    BARBEROS
 ════════════════════════════════════════ */
 document.querySelectorAll('.bc-card').forEach(el => {
-  addRipple(el);
+  addRipple(el); kbd(el);
   el.addEventListener('click', function() {
     document.querySelectorAll('.bc-card').forEach(e => e.classList.remove('sel'));
     this.classList.add('sel');
@@ -2077,6 +2117,7 @@ function renderCal() {
     } else {
       if (thisDate.getTime() === today.getTime()) el.classList.add('cal-today');
       if (state.date && thisDate.getTime() === new Date(state.date).getTime()) el.classList.add('cal-sel');
+      kbd(el);
       el.addEventListener('click', () => {
         document.querySelectorAll('.cal-day').forEach(e => e.classList.remove('cal-sel'));
         el.classList.add('cal-sel');
@@ -2092,28 +2133,43 @@ function renderCal() {
 /* ════════════════════════════════════════
    SLOTS DE HORA
 ════════════════════════════════════════ */
-function renderSlots() {
+let slotsReq = 0;
+async function renderSlots() {
   const hint = document.getElementById('timeHint');
   const grid = document.getElementById('timeGrid');
-  if (!state.date) {
-    hint.style.display = 'flex'; grid.style.display = 'none'; return;
+  const setHint = txt => {
+    hint.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> ${txt}`;
+    hint.style.display = 'flex'; grid.style.display = 'none';
+  };
+  if (!state.date)   return setHint('Selecciona primero una fecha');
+  if (!state.barber) return setHint('Selecciona primero un barbero');
+
+  const mine = ++slotsReq;                       // descarta respuestas viejas si el usuario cambia de opción rápido
+  setHint('Cargando horarios…');
+  let horas;
+  try {
+    await catalogo;
+    horas = await api(`/api/disponibilidad?barberoId=${ids.barber[state.barber]}&fecha=${ymd(state.date)}`);
+  } catch (e) {
+    if (mine === slotsReq) setHint(e.message);
+    return;
   }
-  if (!state.barber) {
-    hint.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Selecciona primero un barbero`;
-    hint.style.display = 'flex'; grid.style.display = 'none'; return;
-  }
+  if (mine !== slotsReq) return;
+  if (!horas.some(h => h.libre)) return setHint('No quedan horarios libres ese día, prueba otra fecha');
+
   hint.style.display = 'none'; grid.style.display = 'grid'; grid.innerHTML = '';
-  (SLOTS[state.barber]||[]).forEach((t, i) => {
+  horas.forEach(({ hora, libre }) => {
     const el = document.createElement('div');
-    el.className = 'tslot'; el.textContent = t;
+    el.className = 'tslot'; el.textContent = hora;
     addRipple(el);
-    if ((TAKEN[state.barber]||[]).includes(i)) {
-      el.classList.add('tslot-off');
+    if (!libre) {
+      el.classList.add('tslot-off'); el.setAttribute('aria-disabled', 'true');
     } else {
-      if (state.time === t) el.classList.add('sel');
+      kbd(el);
+      if (state.time === hora) el.classList.add('sel');
       el.addEventListener('click', () => {
         document.querySelectorAll('.tslot').forEach(e => e.classList.remove('sel'));
-        el.classList.add('sel'); state.time = t;
+        el.classList.add('sel'); state.time = hora;
         document.getElementById('errDateTime').classList.remove('show');
       });
     }
@@ -2179,13 +2235,31 @@ function triggerConfirmPanel() {
 /* ════════════════════════════════════════
    CONFIRMAR TURNO
 ════════════════════════════════════════ */
-function confirmarTurno() {
+let enviando = false;
+async function confirmarTurno() {
+  if (enviando) return;                          // evita doble clic = doble cita
+  enviando = true; btnNext.disabled = true;
   const nombre = inputNombre.value.trim();
-  const toast  = document.getElementById('bfToast');
-  document.getElementById('toastMsg').textContent =
-    `✓ Turno confirmado — ${nombre} · ${state.srv} con ${state.barber} · ${fmtDate(state.date)} ${state.time}`;
-  toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 5500);
+  try {
+    await catalogo;
+    await api('/api/citas', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nombre, telefono: inputTel.value.trim(),
+        barberoId: ids.barber[state.barber], servicioId: ids.srv[state.srv],
+        fecha: ymd(state.date), hora: state.time,
+      }),
+    });
+  } catch (e) {
+    avisar(e.message, true);
+    if (e.status === 409 || e.status === 400) {  // horario tomado o ya no válido: volver a elegir hora
+      state.time = null; renderSlots(); goTo(2, 'back');
+    }
+    return;
+  } finally {
+    enviando = false; btnNext.disabled = false;
+  }
+  avisar(`✓ Turno confirmado — ${nombre} · ${state.srv} con ${state.barber} · ${fmtDate(state.date)} ${state.time}`);
 
   /* reset state */
   state.srv = state.price = state.dur = state.barber = state.date = state.time = null;
